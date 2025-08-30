@@ -6,24 +6,11 @@
 	{{ errorf "%s: missing 'path' parameter: %s" .Name .Position }}
 {{ end }}
 
-{{ $uniqueMapId := (printf "%s:%d" .Page.File.UniqueID .Parent.Ordinal) | md5 | safeJS }}
-{{ $filename := .Get "path" }}
-{{ $track := $.Page.Resources.GetMatch $filename }}
-
-
-{{ if $track }}
-	{{ $track.Publish }}
-
-	<script>
-		map_options_{{ $uniqueMapId }}.tracks.push({
-			source: {{ $track.RelPermalink }},
-			title: {{ .Get "title" | default ("null" | safeJS) }},
-			color: {{ .Get "color" | default ("DarkRed") }},
-			opacity: {{ .Get "opacity" | default ("null" | safeJS) }},
-			downloadable: {{ .Get "downloadable" | default "false" | safeJS }},
-		})
-	</script>
-{{ else }}
-	<p class="ctr legal bg-red-400"><em>No track found!</em></p>
-{{ end }}
-
+{{ partial "leaflet-track.html" (dict
+  "Ordinal" .Parent.Ordinal
+  "path" (.Get "path")
+  "title" (.Get "title")
+  "color" (.Get "color")
+  "opacity" (.Get "opacity")
+  "downloadable" (.Get "downloadable")
+)}}

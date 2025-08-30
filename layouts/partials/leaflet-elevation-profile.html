@@ -1,0 +1,7 @@
+{{ $uniqueMapId := (printf "%s:%d" .Page.File.UniqueID .Ordinal) | md5 | safeJS }}
+
+<script>
+	map_options_{{ $uniqueMapId }}.heightgraph = {
+		enabled: true,
+	};
+</script>

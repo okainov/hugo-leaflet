@@ -8,20 +8,9 @@
 {{ errorf "%s: missing 'id' parameter: %s" .Name .Position }}
 {{ end }}
 
-{{ $uniqueMapId := (printf "%s:%d" .Page.File.UniqueID .Parent.Ordinal) | md5 | safeJS }}
-
-{{ $id := .Get "id" }}
-{{ $configId := replace (.Get "id") "." "_" }}
-{{ $apiKey := default (index .Site.Params.modules.leaflet $configId "apiKey") (.Get "apiKey") }}
-
-<script>
-	map_options_{{ $uniqueMapId }}.layers.enabled.push({{ $id }});
-	map_options_{{ $uniqueMapId }}.layers["{{ $id }}"] = {
-		{{ with $apiKey }}
-		apiKey: '{{ . }}',
-		{{ end }}
-	};
-	{{ with .Get "selectorPosition" }}
-	map_options_{{ $uniqueMapId }}.layers.position = {{ . }};
-	{{ end }}
-</script>
+{{ partial "leaflet-layer.html" (dict
+"Ordinal" .Parent.Ordinal
+"id" (.Get "id")
+"apiKey" (.Get "apiKey")
+"selectorPosition" (.Get "selectorPosition")
+)}}

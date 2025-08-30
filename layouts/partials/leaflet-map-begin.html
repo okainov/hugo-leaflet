@@ -1,0 +1,44 @@
+{{ $uniqueId := (printf "%s:%d" .Page.File.UniqueID .Ordinal) | md5 | safeJS }}
+
+<div id="map_container_{{ $uniqueId }}" class="map-container" style="width: {{ .width | default "auto" }}; height: {{ .height | default "50vh" }};">
+	<div id="map_{{ $uniqueId }}" class="map"></div>
+	<div id="map_backdrop_{{ $uniqueId }}" class="map-backdrop"></div>
+	<div id="map_attribution_{{ $uniqueId }}" class="map-attribution"></div>
+</div>
+<div id="map_track_downloads_{{ $uniqueId }}">
+</div>
+
+{{ $apiKey := default (index .Site.Params.modules.leaflet "thunderforest" "apiKey") .apiKey }}
+<script>
+	var map_options_{{ $uniqueId }} = {
+		element: 'map_{{ $uniqueId }}',
+		id: '{{ $uniqueId }}',
+		center: null,
+		zoom: null,
+		layers: {
+			"enabled": [
+				"com.thunderforest.cycle",
+				"com.thunderforest.outdoors",
+				"com.thunderforest.landscape",
+				"org.openstreetmap.standard",
+			],
+			"com.thunderforest.cycle": {
+				"apiKey": "{{ $apiKey | safeJS }}"
+			},
+			"com.thunderforest.outdoors": {
+				"apiKey": "{{ $apiKey | safeJS }}"
+			},
+			"com.thunderforest.landscape": {
+				"apiKey": "{{ $apiKey | safeJS }}"
+			},
+			"org.openstreetmap.standard": {}
+		},
+		scale: {enabled: true, position: "bottomright"},
+		maximize: {
+			enabled: {{ .maximizable | default "true" | safeJS }},
+		},
+		markers: [],
+		tracks: [],
+		heightgraph: null,
+	};
+</script>

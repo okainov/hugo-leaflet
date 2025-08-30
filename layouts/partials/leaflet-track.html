@@ -1,0 +1,20 @@
+{{ $uniqueMapId := (printf "%s:%d" .Page.File.UniqueID .Ordinal) | md5 | safeJS }}
+{{ $filename := .path }}
+{{ $track := $.Page.Resources.GetMatch $filename }}
+
+{{ if $track }}
+	{{ $track.Publish }}
+
+	<script>
+		map_options_{{ $uniqueMapId }}.tracks.push({
+			source: {{ $track.RelPermalink }},
+			title: {{ .title | default ("null" | safeJS) }},
+			color: {{ .color | default ("DarkRed") }},
+			opacity: {{ .opacity | default ("null" | safeJS) }},
+			downloadable: {{ .downloadable | default "false" | safeJS }},
+		})
+	</script>
+{{ else }}
+	<p class="ctr legal bg-red-400"><em>No track found!</em>{{ $filename }}</p>
+{{ end }}
+

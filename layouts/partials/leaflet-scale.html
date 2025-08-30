@@ -1,0 +1,10 @@
+{{ $uniqueMapId := (printf "%s:%d" .Page.File.UniqueID .Ordinal) | md5 | safeJS }}
+
+<script>
+	map_options_{{ $uniqueMapId }}.scale = {
+		enabled: true,
+		{{ with .position }}
+		position: {{ . }},
+		{{ end }}
+	};
+</script>

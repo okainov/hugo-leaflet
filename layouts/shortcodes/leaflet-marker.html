@@ -9,8 +9,10 @@
 {{ errorf "%s: missing 'lon' parameter: %s" .Name .Position }}
 {{ end }}
 
-{{ $uniqueMapId := (printf "%s:%d" .Page.File.UniqueID .Parent.Ordinal) | md5 | safeJS }}
-
-<script>
-	map_options_{{ $uniqueMapId }}.markers.push({ lat: {{ .Get "lat" }}, lon: {{ .Get "lon" }}, popup: {{ .Get "popup" }}, tooltip: {{ .Get "tooltip" }} })
-</script>
+{{ partial "leaflet-marker.html" (dict
+  "Ordinal" .Parent.Ordinal
+  "lat" (.Get "lat")
+  "lon" (.Get "lon")
+  "popup" (.Get "popup")
+  "tooltip" (.Get "tooltip")
+)}}

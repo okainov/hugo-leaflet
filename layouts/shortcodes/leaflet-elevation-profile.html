@@ -2,10 +2,6 @@
 {{ errorf "%s: cannot be used outside leaflet-map: %s" .Name .Position }}
 {{ end }}
 
-{{ $uniqueMapId := (printf "%s:%d" .Page.File.UniqueID .Parent.Ordinal) | md5 | safeJS }}
-
-<script>
-	map_options_{{ $uniqueMapId }}.heightgraph = {
-		enabled: true,
-	};
-</script>
+{{ partial "leaflet-elevation-profile.html" (dict
+"Ordinal" .Parent.Ordinal
+)}}

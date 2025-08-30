@@ -1,0 +1,5 @@
+{{ $uniqueMapId := (printf "%s:%d" .Page.File.UniqueID .Ordinal) | md5 | safeJS }}
+
+<script>
+	map_options_{{ $uniqueMapId }}.markers.push({ lat: {{ .lat }}, lon: {{ .lon }}, popup: {{ .popup }}, tooltip: {{ .tooltip }} })
+</script>

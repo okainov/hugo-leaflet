@@ -1,0 +1,17 @@
+{{ $uniqueMapId := (printf "%s:%d" .Page.File.UniqueID .Ordinal) | md5 | safeJS }}
+
+{{ $id := .id }}
+{{ $configId := replace (.id) "." "_" }}
+{{ $apiKey := default (index .Site.Params.modules.leaflet $configId "apiKey") (.apiKey) }}
+
+<script>
+	map_options_{{ $uniqueMapId }}.layers.enabled.push({{ $id }});
+	map_options_{{ $uniqueMapId }}.layers["{{ $id }}"] = {
+		{{ with $apiKey }}
+		apiKey: '{{ . }}',
+		{{ end }}
+	};
+	{{ with .selectorPosition }}
+	map_options_{{ $uniqueMapId }}.layers.position = {{ . }};
+	{{ end }}
+</script>

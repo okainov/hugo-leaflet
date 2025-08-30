@@ -1,0 +1,62 @@
+{{ $uniqueId := (printf "%s:%d" .Page.File.UniqueID .Ordinal) | md5 | safeJS }}
+
+<script>
+	document.addEventListener('DOMContentLoaded',function(){
+		{
+			var lat  = {{ .centerLat | default "null" | safeJS }};
+			var lon  = {{ .centerLon | default "null" | safeJS }};
+			var zoom = {{ .zoom      | default "null" | safeJS }};
+			const needCenterAndZoom = map_options_{{ $uniqueId }}.markers.length == 0 && map_options_{{ $uniqueId }}.tracks.length == 0;
+			if (needCenterAndZoom && (lat === null || lon === null || zoom === null))
+			{
+				document.getElementById('map_{{ $uniqueId }}').textContent  = "ERROR: Map without markers or tracks requires 'centerLat', 'centerLon', and 'zoom' parameters.";
+				return;
+			}
+			if (lat !== null && lon !== null)
+			{
+				map_options_{{ $uniqueId }}.center = {
+					lat: lat,
+					lon: lon,
+				};
+			}
+			if (zoom !== null)
+			{
+				map_options_{{ $uniqueId }}.zoom = zoom;
+			}
+		}
+
+		{{ if and (not .Site.Params.modules.leaflet.useCdn) (.Site.Params.modules.leaflet.srcFolder) }}
+			map_options_{{ $uniqueId }}.srcFolder = "{{ .Site.Params.modules.leaflet.srcFolder | safeJS }}";
+		{{ end }}
+		// Create the map
+		var map = createHugoLeafletMap(map_options_{{ $uniqueId }});
+
+		{{ $resizable := .resizable }}
+		{{ if or (not $resizable) (eq $resizable "true") }}
+		// Make the map resizable
+          const mapContainer = document.getElementById('map_container_{{ $uniqueId }}');
+		  mapContainer.classList.toggle('resizable');
+
+          if (mapContainer) {
+            const resizeObserver = new ResizeObserver(() => {
+              map.invalidateSize();
+            });
+
+            resizeObserver.observe(mapContainer);
+          }
+		{{ end }}
+
+		// Move the Leaflet attribution out of the map container
+		document.getElementById('map_attribution_{{ $uniqueId }}').appendChild(
+				document.querySelector(`#map_container_{{ $uniqueId }} .leaflet-control-attribution`)
+		);
+
+		// Restore the map when clicking outside the maximized map
+		{
+			const backdrop = L.DomUtil.get('map_backdrop_{{ $uniqueId }}');
+			backdrop.addEventListener('click', ev => { map.restore(); });
+		}
+	});
+</script>
+
+<div class="heightgraph" id="heightgraph_{{ $uniqueId }}"></div>
